@@ -1,0 +1,892 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur de Salaire &amp; Heures</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Inter pour une lisibilité optimale sur mobile -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Suppression des flèches sur les champs numériques pour plus de propreté sur mobile */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        /* Animation douce de l'accordéon */
+        .accordion-content {
+            transition: all 0.2s ease-in-out;
+        }
+        /* Animation pour la boîte de confirmation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.15s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen pb-10">
+
+    <!-- Conteneur principal fluide et centré -->
+    <div class="w-full max-w-2xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6 space-y-4">
+
+        <!-- EN-TÊTE : Titre et boutons d'action -->
+        <header class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-blue-600 text-white text-sm font-bold shadow-sm">€</span>
+                        Calculateur de Salaire
+                    </h1>
+                    <p class="text-xs text-slate-500 mt-0.5">Saisie des heures au jour le jour &amp; primes par jour</p>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" id="btnSave"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span id="btnSaveText">Enregistrer</span>
+                    </button>
+                    <button type="button" id="btnReset"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-600 hover:border-red-200 active:scale-[0.98] text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        Réinitialiser les données
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- SECTION 1 : PARAMÈTRES DE PAIE -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-900">Paramètres de paie</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 items-end">
+                <!-- Taux horaire brut -->
+                <div>
+                    <label for="hourlyRate" class="block text-xs font-semibold text-slate-600 mb-1.5">Taux horaire brut (€/h)</label>
+                    <div class="relative">
+                        <input type="number" id="hourlyRate" step="0.01" min="0" inputmode="decimal"
+                            placeholder="0"
+                            class="w-full px-3.5 py-3 pr-12 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none text-base font-bold text-slate-900 transition">
+                        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">€/h</span>
+                    </div>
+                </div>
+
+                <!-- Badge d'information fixe 22 % -->
+                <div class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-600 select-none">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-200/80 text-slate-600 flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </span>
+                    <div class="leading-tight">
+                        <p class="text-xs font-bold text-slate-800">22 % de charges sociales</p>
+                        <p class="text-[11px] text-slate-500">Non modifiable • Net = 78 % du brut</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2 : DÉTAIL PAR SEMAINE (Accordéons jour par jour) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                    <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-900">Détail par semaine</h2>
+                </div>
+                <span class="text-[11px] font-medium text-slate-400">Appuie pour ouvrir</span>
+            </div>
+
+            <!-- Légende des badges de primes -->
+            <div class="flex flex-wrap items-center gap-1.5 mb-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-600">
+                <span class="font-semibold text-slate-500 mr-1">Badges :</span>
+                <span class="inline-flex items-center gap-1"><span class="w-5 h-5 rounded-md bg-blue-600 text-white font-bold text-[10px] inline-flex items-center justify-center">A</span> Tenue acide</span>
+                <span class="inline-flex items-center gap-1"><span class="w-5 h-5 rounded-md bg-blue-600 text-white font-bold text-[10px] inline-flex items-center justify-center">C</span> Capacité</span>
+                <span class="inline-flex items-center gap-1"><span class="w-5 h-5 rounded-md bg-blue-600 text-white font-bold text-[10px] inline-flex items-center justify-center">P</span> Panier</span>
+                <span class="inline-flex items-center gap-1"><span class="w-5 h-5 rounded-md bg-blue-600 text-white font-bold text-[10px] inline-flex items-center justify-center">D</span> Déplacement</span>
+            </div>
+
+            <!-- Liste dynamique des semaines -->
+            <div id="weeksContainer" class="space-y-3"></div>
+
+            <!-- Bouton Ajouter une semaine -->
+            <button type="button" id="btnAddWeek"
+                class="w-full mt-3 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-dashed border-blue-200 hover:border-blue-400 hover:bg-blue-50/50 active:scale-[0.99] text-blue-600 text-sm font-bold transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                Ajouter une semaine
+            </button>
+        </section>
+
+        <!-- SECTION 3 : PRIMES & INDEMNITÉS -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                    <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-900">Primes &amp; Indemnités</h2>
+                </div>
+                <span class="text-[11px] font-medium text-slate-400">Qté liée aux jours cochés</span>
+            </div>
+
+            <!-- Liste dynamique des primes -->
+            <div id="primesContainer" class="space-y-3"></div>
+
+            <!-- Bouton Ajouter une prime -->
+            <button type="button" id="btnAddPrime"
+                class="w-full mt-3 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-dashed border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 active:scale-[0.99] text-slate-600 hover:text-blue-600 text-sm font-bold transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                Ajouter une prime
+            </button>
+        </section>
+
+        <!-- SECTION 4 : RÉCAPITULATIF FINAL -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-900">Récapitulatif final</h2>
+            </div>
+
+            <div class="overflow-x-auto -mx-1 px-1">
+                <table class="w-full text-sm border-collapse">
+                    <thead>
+                        <tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                            <th class="text-left font-semibold pb-2.5">Poste</th>
+                            <th class="text-right font-semibold pb-2.5">Heures / Détail</th>
+                            <th class="text-right font-semibold pb-2.5">Brut</th>
+                            <th class="text-right font-semibold pb-2.5 text-slate-700">Net estimé</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                        <tr>
+                            <td class="py-2.5 font-medium text-slate-700">Heures normales</td>
+                            <td class="py-2.5 text-right text-slate-500" id="sumNormH">0,00 h</td>
+                            <td class="py-2.5 text-right font-medium text-slate-700" id="sumNormBrut">0,00 €</td>
+                            <td class="py-2.5 text-right font-medium text-slate-700" id="sumNormNet">0,00 €</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 font-medium text-slate-700">Majorées +25 %</td>
+                            <td class="py-2.5 text-right text-slate-500" id="sum25H">0,00 h</td>
+                            <td class="py-2.5 text-right font-medium text-slate-700" id="sum25Brut">0,00 €</td>
+                            <td class="py-2.5 text-right font-medium text-slate-700" id="sum25Net">0,00 €</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 font-medium text-slate-700">Majorées +50 %</td>
+                            <td class="py-2.5 text-right text-slate-500" id="sum50H">0,00 h</td>
+                            <td class="py-2.5 text-right font-medium text-slate-700" id="sum50Brut">0,00 €</td>
+                            <td class="py-2.5 text-right font-medium text-slate-700" id="sum50Net">0,00 €</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 font-medium text-slate-700">Primes soumises</td>
+                            <td class="py-2.5 text-right text-slate-500">Taxables</td>
+                            <td class="py-2.5 text-right font-medium text-slate-700" id="sumPrimesTaxBrut">0,00 €</td>
+                            <td class="py-2.5 text-right font-medium text-slate-700" id="sumPrimesTaxNet">0,00 €</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 font-medium text-slate-700">Primes exonérées</td>
+                            <td class="py-2.5 text-right text-slate-500">Net direct</td>
+                            <td class="py-2.5 text-right font-medium text-slate-700" id="sumPrimesExemptBrut">0,00 €</td>
+                            <td class="py-2.5 text-right font-medium text-slate-700" id="sumPrimesExemptNet">0,00 €</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Ligne Total à payer -->
+            <div class="mt-3 p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <p class="text-xs sm:text-sm font-extrabold uppercase text-slate-900 tracking-wide">Total à payer</p>
+                    <p class="text-[11px] text-slate-500" id="sumTotalHours">Total : 0,00 h</p>
+                </div>
+                <div class="flex items-baseline gap-4 sm:gap-6">
+                    <div class="text-right">
+                        <p class="text-[10px] uppercase font-semibold text-slate-400">Brut</p>
+                        <p class="text-sm sm:text-base font-bold text-slate-800" id="totalBrut">0,00 €</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] uppercase font-semibold text-blue-600">Net estimé</p>
+                        <p class="text-lg sm:text-2xl font-extrabold text-blue-600" id="totalNet">0,00 €</p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
+                Estimation indicative avant prélèvement à la source (charges sociales fixées à 22 %). Les données sont sauvegardées automatiquement dans ce navigateur.
+            </p>
+        </section>
+
+    </div>
+
+    <!-- BOÎTE DE DIALOGUE DE RÉINITIALISATION (sans confirm() natif) -->
+    <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-5 animate-fade-in">
+            <h3 class="text-base font-bold text-slate-900">Réinitialiser les données ?</h3>
+            <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+                Toutes les heures saisies, le taux horaire et les montants de primes seront remis à zéro. Vos 4 primes fixes resteront en place.
+            </p>
+            <div class="flex items-center justify-end gap-2 mt-5">
+                <button type="button" id="btnCancelReset"
+                    class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">
+                    Annuler
+                </button>
+                <button type="button" id="btnConfirmReset"
+                    class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                    Oui, réinitialiser
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Clé unique pour la sauvegarde locale
+            const STORAGE_KEY = 'calculateur_salaire_v4';
+            // Taux de net verrouillé sur 78 % (100 % - 22 % de charges sociales)
+            const NET_FACTOR = 0.78;
+            // Jours de la semaine
+            const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+
+            // 4 primes/indemnités fixes obligatoires (cochées exonérées par défaut)
+            function getDefaultPrimes() {
+                return [
+                    { id: 'p_acide', name: 'Primes tenues acide', badge: 'A', qty: 0, amount: 0, exempt: true, locked: true },
+                    { id: 'p_capacite', name: 'Prime capacité', badge: 'C', qty: 0, amount: 0, exempt: true, locked: true },
+                    { id: 'p_panier', name: 'Panier', badge: 'P', qty: 0, amount: 0, exempt: true, locked: true },
+                    { id: 'p_deplacement', name: 'Déplacement', badge: 'D', qty: 0, amount: 0, exempt: true, locked: true }
+                ];
+            }
+
+            // État initial par défaut (heures à 0 et taux horaire à 0)
+            function getDefaultState() {
+                return {
+                    hourlyRate: 0,
+                    openWeekIndex: 0,
+                    weeks: [
+                        {
+                            id: 'w_1',
+                            name: 'Semaine 1',
+                            days: [0, 0, 0, 0, 0, 0, 0],
+                            dayPrimes: DAYS.map(function () { return {}; })
+                        }
+                    ],
+                    primes: getDefaultPrimes()
+                };
+            }
+
+            // Conversion numérique sécurisée
+            function safeNum(val) {
+                if (val === null || val === undefined || val === '') return 0;
+                const cleaned = String(val).replace(',', '.').trim();
+                const parsed = parseFloat(cleaned);
+                return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+            }
+
+            // Formatage monétaire français
+            function formatEuro(amount) {
+                const n = Number.isFinite(amount) ? amount : 0;
+                return n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+            }
+
+            // Formatage des heures
+            function formatHours(h) {
+                const n = Number.isFinite(h) ? h : 0;
+                return n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' h';
+            }
+
+            // Échappement HTML pour les attributs
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            // Récupération du badge court d'une prime (A, C, P, D ou première lettre)
+            function getPrimeBadge(prime) {
+                if (prime.badge) return prime.badge;
+                const cleanName = String(prime.name || '').replace(/^Primes?\s+/i, '').trim();
+                return cleanName ? cleanName.charAt(0).toUpperCase() : 'P';
+            }
+
+            // Chargement sécurisé depuis localStorage
+            function loadState() {
+                const fallback = getDefaultState();
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return fallback;
+                    const parsed = JSON.parse(raw);
+                    if (!parsed || typeof parsed !== 'object') return fallback;
+
+                    const state = {
+                        hourlyRate: safeNum(parsed.hourlyRate),
+                        openWeekIndex: typeof parsed.openWeekIndex === 'number' ? parsed.openWeekIndex : 0,
+                        weeks: Array.isArray(parsed.weeks) && parsed.weeks.length > 0
+                            ? parsed.weeks.map(function (w, idx) {
+                                const days = Array.isArray(w.days) && w.days.length === 7
+                                    ? w.days.map(safeNum)
+                                    : [0, 0, 0, 0, 0, 0, 0];
+                                const dayPrimes = Array.isArray(w.dayPrimes) && w.dayPrimes.length === 7
+                                    ? w.dayPrimes.map(function (dp) { return (dp && typeof dp === 'object') ? dp : {}; })
+                                    : DAYS.map(function () { return {}; });
+                                return {
+                                    id: w.id || ('w_' + (idx + 1)),
+                                    name: w.name || ('Semaine ' + (idx + 1)),
+                                    days: days,
+                                    dayPrimes: dayPrimes
+                                };
+                            })
+                            : fallback.weeks,
+                        primes: Array.isArray(parsed.primes) ? parsed.primes : getDefaultPrimes()
+                    };
+
+                    // Garantie que les 4 primes fixes existent toujours
+                    const defaults = getDefaultPrimes();
+                    defaults.forEach(function (defPrime) {
+                        const existing = state.primes.find(function (p) { return p.id === defPrime.id; });
+                        if (!existing) {
+                            state.primes.unshift(defPrime);
+                        } else {
+                            existing.name = defPrime.name;
+                            existing.badge = defPrime.badge;
+                            existing.locked = true;
+                        }
+                    });
+
+                    return state;
+                } catch (err) {
+                    return fallback;
+                }
+            }
+
+            // Sauvegarde sécurisée dans localStorage
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    return true;
+                } catch (err) {
+                    return false;
+                }
+            }
+
+            // Calcul des tranches d'heures pour une semaine donnée
+            function calcWeekHours(daysArray) {
+                const total = daysArray.reduce(function (acc, val) { return acc + safeNum(val); }, 0);
+                const norm = Math.min(total, 35);
+                const h25 = total > 35 ? Math.min(total - 35, 8) : 0;
+                const h50 = total > 43 ? total - 43 : 0;
+                return { total: total, norm: norm, h25: h25, h50: h50 };
+            }
+
+            // Synchronise la quantité de chaque prime selon le nombre de jours cochés dans toutes les semaines
+            function syncPrimeQuantities() {
+                state.primes.forEach(function (p) {
+                    let count = 0;
+                    state.weeks.forEach(function (w) {
+                        if (!Array.isArray(w.dayPrimes)) return;
+                        w.dayPrimes.forEach(function (dp) {
+                            if (dp && dp[p.id]) count++;
+                        });
+                    });
+                    p.qty = count;
+                });
+            }
+
+            let state = loadState();
+
+            // Références DOM
+            const hourlyRateInput = document.getElementById('hourlyRate');
+            const weeksContainer = document.getElementById('weeksContainer');
+            const primesContainer = document.getElementById('primesContainer');
+            const btnAddWeek = document.getElementById('btnAddWeek');
+            const btnAddPrime = document.getElementById('btnAddPrime');
+            const btnSave = document.getElementById('btnSave');
+            const btnSaveText = document.getElementById('btnSaveText');
+            const btnReset = document.getElementById('btnReset');
+            const resetModal = document.getElementById('resetModal');
+            const btnCancelReset = document.getElementById('btnCancelReset');
+            const btnConfirmReset = document.getElementById('btnConfirmReset');
+
+            // Mise à jour de tous les totaux du Récapitulatif final
+            function updateCalculations() {
+                const rate = safeNum(state.hourlyRate);
+                let totalNorm = 0;
+                let total25 = 0;
+                let total50 = 0;
+
+                state.weeks.forEach(function (w) {
+                    const stats = calcWeekHours(w.days);
+                    totalNorm += stats.norm;
+                    total25 += stats.h25;
+                    total50 += stats.h50;
+                });
+
+                const brutNorm = totalNorm * rate;
+                const brut25 = total25 * rate * 1.25;
+                const brut50 = total50 * rate * 1.50;
+
+                let primesTaxBrut = 0;
+                let primesExemptBrut = 0;
+
+                state.primes.forEach(function (p) {
+                    const subtotal = safeNum(p.qty) * safeNum(p.amount);
+                    if (p.exempt) {
+                        primesExemptBrut += subtotal;
+                    } else {
+                        primesTaxBrut += subtotal;
+                    }
+                });
+
+                const netNorm = brutNorm * NET_FACTOR;
+                const net25 = brut25 * NET_FACTOR;
+                const net50 = brut50 * NET_FACTOR;
+                const primesTaxNet = primesTaxBrut * NET_FACTOR;
+                const primesExemptNet = primesExemptBrut;
+
+                const totalHours = totalNorm + total25 + total50;
+                const totalBrut = brutNorm + brut25 + brut50 + primesTaxBrut + primesExemptBrut;
+                const totalNet = netNorm + net25 + net50 + primesTaxNet + primesExemptNet;
+
+                document.getElementById('sumNormH').textContent = formatHours(totalNorm);
+                document.getElementById('sumNormBrut').textContent = formatEuro(brutNorm);
+                document.getElementById('sumNormNet').textContent = formatEuro(netNorm);
+
+                document.getElementById('sum25H').textContent = formatHours(total25);
+                document.getElementById('sum25Brut').textContent = formatEuro(brut25);
+                document.getElementById('sum25Net').textContent = formatEuro(net25);
+
+                document.getElementById('sum50H').textContent = formatHours(total50);
+                document.getElementById('sum50Brut').textContent = formatEuro(brut50);
+                document.getElementById('sum50Net').textContent = formatEuro(net50);
+
+                document.getElementById('sumPrimesTaxBrut').textContent = formatEuro(primesTaxBrut);
+                document.getElementById('sumPrimesTaxNet').textContent = formatEuro(primesTaxNet);
+
+                document.getElementById('sumPrimesExemptBrut').textContent = formatEuro(primesExemptBrut);
+                document.getElementById('sumPrimesExemptNet').textContent = formatEuro(primesExemptNet);
+
+                document.getElementById('sumTotalHours').textContent = 'Total : ' + formatHours(totalHours);
+                document.getElementById('totalBrut').textContent = formatEuro(totalBrut);
+                document.getElementById('totalNet').textContent = formatEuro(totalNet);
+            }
+
+            // Affichage des semaines (accordéons)
+            function renderWeeks() {
+                weeksContainer.innerHTML = '';
+
+                state.weeks.forEach(function (week, wIdx) {
+                    const isOpen = state.openWeekIndex === wIdx;
+                    const stats = calcWeekHours(week.days);
+
+                    const card = document.createElement('div');
+                    card.className = 'rounded-2xl border border-slate-200 bg-slate-50/50 overflow-hidden';
+
+                    // En-tête cliquable de l'accordéon
+                    const headerBtn = document.createElement('button');
+                    headerBtn.type = 'button';
+                    headerBtn.className = 'w-full flex items-center justify-between gap-2 px-3.5 py-3 bg-white hover:bg-slate-50 transition cursor-pointer text-left';
+                    headerBtn.innerHTML =
+                        '<div class="flex items-center gap-2.5 min-w-0">' +
+                            '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-600 transition-transform duration-200 flex-shrink-0 ' + (isOpen ? 'rotate-180' : '') + '" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">' +
+                                '<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />' +
+                            '</svg>' +
+                            '<span class="text-sm font-bold text-slate-900 truncate">' + escapeHtml(week.name) + '</span>' +
+                        '</div>' +
+                        '<div class="flex items-center gap-2 flex-shrink-0">' +
+                            '<span data-week-total="' + wIdx + '" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">' + formatHours(stats.total) + '</span>' +
+                            (state.weeks.length > 1
+                                ? '<span role="button" data-delete-week="' + wIdx + '" title="Supprimer cette semaine" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">' +
+                                    '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>' +
+                                  '</span>'
+                                : '') +
+                        '</div>';
+
+                    headerBtn.addEventListener('click', function (e) {
+                        const delBtn = e.target.closest('[data-delete-week]');
+                        if (delBtn) {
+                            e.stopPropagation();
+                            state.weeks.splice(wIdx, 1);
+                            if (state.openWeekIndex >= state.weeks.length) {
+                                state.openWeekIndex = state.weeks.length - 1;
+                            }
+                            syncPrimeQuantities();
+                            saveState();
+                            renderWeeks();
+                            renderPrimes();
+                            updateCalculations();
+                            return;
+                        }
+                        state.openWeekIndex = isOpen ? -1 : wIdx;
+                        saveState();
+                        renderWeeks();
+                    });
+
+                    card.appendChild(headerBtn);
+
+                    // Contenu dépliable : saisie des 7 jours + badges de primes + résumé semaine
+                    const body = document.createElement('div');
+                    body.className = 'accordion-content border-t border-slate-200/80 p-3.5 ' + (isOpen ? 'block' : 'hidden');
+
+                    const grid = document.createElement('div');
+                    grid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2.5';
+
+                    DAYS.forEach(function (dayName, dIdx) {
+                        const dayVal = safeNum(week.days[dIdx]);
+                        if (!week.dayPrimes[dIdx]) week.dayPrimes[dIdx] = {};
+                        const activePrimes = week.dayPrimes[dIdx];
+
+                        const cell = document.createElement('div');
+                        cell.className = 'bg-white rounded-xl border border-slate-200/80 p-2.5';
+
+                        const label = document.createElement('label');
+                        label.className = 'block text-xs font-semibold text-slate-600 mb-1.5';
+                        label.textContent = dayName;
+                        cell.appendChild(label);
+
+                        const inputWrap = document.createElement('div');
+                        inputWrap.className = 'relative';
+
+                        const input = document.createElement('input');
+                        input.type = 'number';
+                        input.step = '0.25';
+                        input.min = '0';
+                        input.max = '24';
+                        input.inputMode = 'decimal';
+                        input.placeholder = '0';
+                        input.value = dayVal > 0 ? String(dayVal) : '';
+                        input.className = 'w-full px-2.5 py-2 pr-6 rounded-lg border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none text-sm font-bold text-slate-900';
+
+                        const unit = document.createElement('span');
+                        unit.className = 'absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400';
+                        unit.textContent = 'h';
+
+                        input.addEventListener('input', function (e) {
+                            state.weeks[wIdx].days[dIdx] = safeNum(e.target.value);
+                            saveState();
+                            const newStats = calcWeekHours(state.weeks[wIdx].days);
+                            const badgeEl = headerBtn.querySelector('[data-week-total="' + wIdx + '"]');
+                            if (badgeEl) badgeEl.textContent = formatHours(newStats.total);
+                            const wNormEl = body.querySelector('[data-wnorm="' + wIdx + '"]');
+                            const w25El = body.querySelector('[data-w25="' + wIdx + '"]');
+                            const w50El = body.querySelector('[data-w50="' + wIdx + '"]');
+                            if (wNormEl) wNormEl.textContent = formatHours(newStats.norm);
+                            if (w25El) w25El.textContent = formatHours(newStats.h25);
+                            if (w50El) w50El.textContent = formatHours(newStats.h50);
+                            updateCalculations();
+                        });
+
+                        inputWrap.appendChild(input);
+                        inputWrap.appendChild(unit);
+                        cell.appendChild(inputWrap);
+
+                        // Badges de primes pour ce jour précis
+                        const badgesWrap = document.createElement('div');
+                        badgesWrap.className = 'flex flex-wrap gap-1 mt-2';
+
+                        state.primes.forEach(function (p) {
+                            const isActive = Boolean(activePrimes[p.id]);
+                            const badgeBtn = document.createElement('button');
+                            badgeBtn.type = 'button';
+                            badgeBtn.title = p.name || 'Prime';
+                            badgeBtn.textContent = getPrimeBadge(p);
+                            badgeBtn.className = 'w-6 h-6 rounded-md border text-[10px] font-bold transition cursor-pointer ' +
+                                (isActive
+                                    ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                                    : 'bg-slate-50 text-slate-400 border-slate-200 hover:border-blue-300 hover:text-blue-600');
+
+                            badgeBtn.addEventListener('click', function () {
+                                const current = Boolean(state.weeks[wIdx].dayPrimes[dIdx][p.id]);
+                                state.weeks[wIdx].dayPrimes[dIdx][p.id] = !current;
+                                syncPrimeQuantities();
+                                saveState();
+                                renderWeeks();
+                                renderPrimes();
+                                updateCalculations();
+                            });
+
+                            badgesWrap.appendChild(badgeBtn);
+                        });
+
+                        cell.appendChild(badgesWrap);
+                        grid.appendChild(cell);
+                    });
+
+                    body.appendChild(grid);
+
+                    // Résumé des tranches pour la semaine
+                    const summaryBar = document.createElement('div');
+                    summaryBar.className = 'mt-3 pt-3 border-t border-slate-200/80 grid grid-cols-3 gap-2 text-center';
+                    summaryBar.innerHTML =
+                        '<div class="bg-white rounded-xl py-2 px-1 border border-slate-100">' +
+                            '<p class="text-[10px] font-semibold uppercase text-slate-400">Normales</p>' +
+                            '<p class="text-xs sm:text-sm font-bold text-slate-800" data-wnorm="' + wIdx + '">' + formatHours(stats.norm) + '</p>' +
+                        '</div>' +
+                        '<div class="bg-white rounded-xl py-2 px-1 border border-slate-100">' +
+                            '<p class="text-[10px] font-semibold uppercase text-amber-600">+25 %</p>' +
+                            '<p class="text-xs sm:text-sm font-bold text-amber-600" data-w25="' + wIdx + '">' + formatHours(stats.h25) + '</p>' +
+                        '</div>' +
+                        '<div class="bg-white rounded-xl py-2 px-1 border border-slate-100">' +
+                            '<p class="text-[10px] font-semibold uppercase text-red-600">+50 %</p>' +
+                            '<p class="text-xs sm:text-sm font-bold text-red-600" data-w50="' + wIdx + '">' + formatHours(stats.h50) + '</p>' +
+                        '</div>';
+
+                    body.appendChild(summaryBar);
+                    card.appendChild(body);
+                    weeksContainer.appendChild(card);
+                });
+            }
+
+            // Affichage des primes et indemnités
+            function renderPrimes() {
+                primesContainer.innerHTML = '';
+
+                state.primes.forEach(function (prime, pIdx) {
+                    const card = document.createElement('div');
+                    card.className = 'rounded-2xl border border-slate-200/90 bg-slate-50/50 p-3.5';
+
+                    // Ligne supérieure : Badge + Nom + case Exonérée + suppression (si non fixe)
+                    const topRow = document.createElement('div');
+                    topRow.className = 'flex items-center justify-between gap-2 mb-2.5';
+
+                    const leftWrap = document.createElement('div');
+                    leftWrap.className = 'flex items-center gap-2 min-w-0 flex-1';
+
+                    const badgeSpan = document.createElement('span');
+                    badgeSpan.className = 'inline-flex items-center justify-center w-6 h-6 rounded-md bg-blue-600 text-white text-[11px] font-bold flex-shrink-0';
+                    badgeSpan.textContent = getPrimeBadge(prime);
+                    leftWrap.appendChild(badgeSpan);
+
+                    if (prime.locked) {
+                        const titleEl = document.createElement('span');
+                        titleEl.className = 'text-sm font-bold text-slate-900 truncate';
+                        titleEl.textContent = prime.name;
+                        leftWrap.appendChild(titleEl);
+                    } else {
+                        const nameInput = document.createElement('input');
+                        nameInput.type = 'text';
+                        nameInput.placeholder = 'Nom de la prime';
+                        nameInput.value = prime.name || '';
+                        nameInput.className = 'w-full px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-sm font-bold text-slate-900 focus:border-blue-600 outline-none';
+                        nameInput.addEventListener('input', function (e) {
+                            state.primes[pIdx].name = e.target.value;
+                            badgeSpan.textContent = getPrimeBadge(state.primes[pIdx]);
+                            saveState();
+                            renderWeeks();
+                        });
+                        leftWrap.appendChild(nameInput);
+                    }
+
+                    topRow.appendChild(leftWrap);
+
+                    const rightWrap = document.createElement('div');
+                    rightWrap.className = 'flex items-center gap-2 flex-shrink-0';
+
+                    const exemptLabel = document.createElement('label');
+                    exemptLabel.className = 'inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer select-none';
+
+                    const exemptCheck = document.createElement('input');
+                    exemptCheck.type = 'checkbox';
+                    exemptCheck.checked = Boolean(prime.exempt);
+                    exemptCheck.className = 'w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer';
+                    exemptCheck.addEventListener('change', function (e) {
+                        state.primes[pIdx].exempt = e.target.checked;
+                        saveState();
+                        updateCalculations();
+                    });
+
+                    const exemptText = document.createElement('span');
+                    exemptText.textContent = 'Exonérée';
+
+                    exemptLabel.appendChild(exemptCheck);
+                    exemptLabel.appendChild(exemptText);
+                    rightWrap.appendChild(exemptLabel);
+
+                    if (!prime.locked) {
+                        const delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.title = 'Supprimer cette prime';
+                        delBtn.className = 'p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer';
+                        delBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>';
+                        delBtn.addEventListener('click', function () {
+                            const removedId = state.primes[pIdx].id;
+                            state.primes.splice(pIdx, 1);
+                            state.weeks.forEach(function (w) {
+                                w.dayPrimes.forEach(function (dp) {
+                                    if (dp && dp[removedId]) delete dp[removedId];
+                                });
+                            });
+                            saveState();
+                            renderWeeks();
+                            renderPrimes();
+                            updateCalculations();
+                        });
+                        rightWrap.appendChild(delBtn);
+                    }
+
+                    topRow.appendChild(rightWrap);
+                    card.appendChild(topRow);
+
+                    // Ligne inférieure : Quantité (auto depuis les jours) & Montant unitaire (€)
+                    const fieldsGrid = document.createElement('div');
+                    fieldsGrid.className = 'grid grid-cols-2 gap-2.5';
+
+                    // Quantité
+                    const qtyWrap = document.createElement('div');
+                    qtyWrap.innerHTML = '<label class="block text-[11px] font-semibold text-slate-500 mb-1">Quantité (jours)</label>';
+                    const qtyInput = document.createElement('input');
+                    qtyInput.type = 'number';
+                    qtyInput.step = '1';
+                    qtyInput.min = '0';
+                    qtyInput.readOnly = true;
+                    qtyInput.value = String(safeNum(prime.qty));
+                    qtyInput.className = 'w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 text-sm font-bold text-slate-700 cursor-default outline-none';
+                    qtyWrap.appendChild(qtyInput);
+
+                    // Montant unitaire
+                    const amtWrap = document.createElement('div');
+                    amtWrap.innerHTML = '<label class="block text-[11px] font-semibold text-slate-500 mb-1">Montant unitaire (€)</label>';
+                    const amtInputWrap = document.createElement('div');
+                    amtInputWrap.className = 'relative';
+
+                    const amtInput = document.createElement('input');
+                    amtInput.type = 'number';
+                    amtInput.step = '0.01';
+                    amtInput.min = '0';
+                    amtInput.inputMode = 'decimal';
+                    amtInput.placeholder = '0';
+                    amtInput.value = safeNum(prime.amount) > 0 ? String(prime.amount) : '';
+                    amtInput.className = 'w-full px-3 py-2 pr-7 rounded-xl border border-slate-200 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none text-sm font-bold text-slate-900';
+
+                    const euroSign = document.createElement('span');
+                    euroSign.className = 'absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400';
+                    euroSign.textContent = '€';
+
+                    amtInput.addEventListener('input', function (e) {
+                        state.primes[pIdx].amount = safeNum(e.target.value);
+                        saveState();
+                        updateCalculations();
+                    });
+
+                    amtInputWrap.appendChild(amtInput);
+                    amtInputWrap.appendChild(euroSign);
+                    amtWrap.appendChild(amtInputWrap);
+
+                    fieldsGrid.appendChild(qtyWrap);
+                    fieldsGrid.appendChild(amtWrap);
+                    card.appendChild(fieldsGrid);
+
+                    primesContainer.appendChild(card);
+                });
+            }
+
+            // Événement : Taux horaire brut
+            hourlyRateInput.addEventListener('input', function (e) {
+                state.hourlyRate = safeNum(e.target.value);
+                saveState();
+                updateCalculations();
+            });
+
+            // Événement : Ajouter une semaine
+            btnAddWeek.addEventListener('click', function () {
+                const nextNum = state.weeks.length + 1;
+                state.weeks.push({
+                    id: 'w_' + Date.now(),
+                    name: 'Semaine ' + nextNum,
+                    days: [0, 0, 0, 0, 0, 0, 0],
+                    dayPrimes: DAYS.map(function () { return {}; })
+                });
+                state.openWeekIndex = state.weeks.length - 1;
+                saveState();
+                renderWeeks();
+                updateCalculations();
+            });
+
+            // Événement : Ajouter une prime
+            btnAddPrime.addEventListener('click', function () {
+                state.primes.push({
+                    id: 'p_' + Date.now(),
+                    name: '',
+                    badge: '',
+                    qty: 0,
+                    amount: 0,
+                    exempt: true,
+                    locked: false
+                });
+                saveState();
+                renderWeeks();
+                renderPrimes();
+                updateCalculations();
+            });
+
+            // Événement : Bouton Enregistrer (confirmation visuelle verte)
+            let saveTimeout = null;
+            btnSave.addEventListener('click', function () {
+                saveState();
+                btnSave.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                btnSave.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+                btnSaveText.textContent = '✓ Enregistré !';
+                if (saveTimeout) clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(function () {
+                    btnSave.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                    btnSave.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                    btnSaveText.textContent = 'Enregistrer';
+                }, 1800);
+            });
+
+            // Événements : Modale de réinitialisation
+            btnReset.addEventListener('click', function () {
+                resetModal.classList.remove('hidden');
+            });
+            btnCancelReset.addEventListener('click', function () {
+                resetModal.classList.add('hidden');
+            });
+            btnConfirmReset.addEventListener('click', function () {
+                state = getDefaultState();
+                saveState();
+                hourlyRateInput.value = '';
+                renderWeeks();
+                renderPrimes();
+                updateCalculations();
+                resetModal.classList.add('hidden');
+            });
+            resetModal.addEventListener('click', function (e) {
+                if (e.target === resetModal) {
+                    resetModal.classList.add('hidden');
+                }
+            });
+
+            // Initialisation de l'interface
+            hourlyRateInput.value = safeNum(state.hourlyRate) > 0 ? String(state.hourlyRate) : '';
+            syncPrimeQuantities();
+            renderWeeks();
+            renderPrimes();
+            updateCalculations();
+        })();
+    </script>
+</body>
+</html>
+```
