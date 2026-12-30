@@ -1,0 +1,48 @@
+name: Build Offline APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Init Capacitor project
+        run: |
+          mkdir -p /tmp/cap-build
+          cp -r www /tmp/cap-build/www
+          cd /tmp/cap-build
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "MonApp" "com.exemple.monapp" --web-dir www
+          npx cap add android
+          npx cap copy android
+
+      - name: Build debug APK
+        run: |
+          cd /tmp/cap-build/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: /tmp/cap-build/android/app/build/outputs/apk/debug/app-debug.apk
